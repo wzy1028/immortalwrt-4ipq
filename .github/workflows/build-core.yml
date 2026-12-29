@@ -143,12 +143,38 @@ jobs:
             echo "caches cleanup done!"
           fi
 
-      - name: Update Feeds
+            - name: Update Feeds
         run: |
           cd ./wrt/
 
+          #锁定feeds分支，与源码分支保持一致，避免base与luci/proto来自不同时间点的快照
+          FEED_BRANCH="master"
+          if [[ "$WRT_BRANCH" == openwrt-* ]]; then FEED_BRANCH="$WRT_BRANCH"; fi
+
+          while IFS= read -r LINE; do
+            case "$LINE" in
+              src-git\ *|src-git-full\ *)
+                case "$LINE" in
+                  *";"*) echo "$LINE" ;;
+                  *) echo "$LINE;$FEED_BRANCH" ;;
+                esac
+                ;;
+              *) echo "$LINE" ;;
+            esac
+          done < feeds.conf.default > feeds.conf
+
+          cat feeds.conf
+
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+
+          #清理上一轮feeds留下的包索引，否则旧版本包信息会被复用
+          rm -rf tmp/
+
+          #打印各feeds实际提交时间，便于排查版本不一致
+          for FEED in luci packages; do
+            echo "$FEED: $(git -C feeds/$FEED log -1 --date=short --format='%h %cd' 2>/dev/null || echo none)"
+          done
 
       - name: Custom Packages
         run: |

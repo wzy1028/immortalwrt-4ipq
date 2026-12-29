@@ -38,7 +38,7 @@ if [ -d "./luci-theme-argon" ]; then
 		-e "s/option online_wallpaper '.*/option online_wallpaper 'bing'/" \
 		"$ARGON_CONFIG"
 
-	cd $PKG_PATH && echo "theme-argon has been fixed!"
+	cd "$PKG_PATH" && echo "theme-argon has been fixed!"
 fi
 
 #修改qca-nss-drv启动顺序

@@ -143,7 +143,7 @@ jobs:
             echo "caches cleanup done!"
           fi
 
-            - name: Update Feeds
+      - name: Update Feeds
         run: |
           cd ./wrt/
 

@@ -24,14 +24,19 @@ if [ -d *"homeproxy"* ]; then
 	cd $PKG_PATH && echo "homeproxy date has been updated!"
 fi
 
-#修改argon主题字体和颜色
-if [ -d *"luci-theme-argon"* ]; then
+#修改argon主题默认配色和壁纸
+ARGON_CONFIG="./luci-theme-argon/root/etc/config/argon"
+if [ -d "./luci-theme-argon" ]; then
 	echo " "
 
-	cd ./luci-theme-argon/
-
-	sed -i "/font-weight:/ { /important/! { /\/\*/! s/:.*/: var(--font-weight);/ } }" $(find ./luci-theme-argon -type f -iname "*.css")
-	sed -i "s/primary '.*'/primary '#31a1a1'/; s/'0.2'/'0.5'/; s/'none'/'bing'/; s/'600'/'normal'/" ./luci-app-argon-config/root/etc/config/argon
+	if [ ! -f "$ARGON_CONFIG" ]; then
+		echo "Argon configuration not found: $ARGON_CONFIG" >&2
+		exit 1
+	fi
+	sed -i \
+		-e "s/option primary '.*/option primary '#31a1a1'/" \
+		-e "s/option online_wallpaper '.*/option online_wallpaper 'bing'/" \
+		"$ARGON_CONFIG"
 
 	cd $PKG_PATH && echo "theme-argon has been fixed!"
 fi

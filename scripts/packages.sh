@@ -60,6 +60,14 @@ UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
 UPDATE_PACKAGE "vnt" "lmq8267/luci-app-vnt" "main"
+UPDATE_PACKAGE "lucky" "gdy666/luci-app-lucky" "main"
+
+#AmneziaWG：官方已把包拆到两个仓库，只抽取 kmod-amneziawg、amneziawg-tools、luci-proto-amneziawg
+UPDATE_PACKAGE "amneziawg" "amnezia-vpn/amnezia-openwrt-packages" "master" "pkg"
+UPDATE_PACKAGE "amneziawg" "amnezia-vpn/amnezia-openwrt-luci" "master" "pkg"
+
+#luci-proto-amneziawg 的 Makefile 写的是相对路径 ../../luci.mk，单独抽出到 package/ 后找不到此文件
+sed -i 's#include ../../luci.mk#include $(TOPDIR)/feeds/luci/luci.mk#' ./luci-proto-amneziawg/Makefile
 UPDATE_PACKAGE "ddns-go" "sirpdboy/luci-app-ddns-go" "main"
 
 #更新软件包版本
